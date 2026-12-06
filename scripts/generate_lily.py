@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a photo-informed, gently swaying Stargazer lily plant as binary glTF."""
+"""Generate a gently swaying parametric Stargazer lily plant as binary glTF."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from typing import Sequence
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "public" / "models" / "lilium.glb"
+OUTPUT = ROOT / "assets" / "models" / "lilium-parametric.glb"
 TEPALS_PER_FLOWER = 6
 TAU = math.tau
 

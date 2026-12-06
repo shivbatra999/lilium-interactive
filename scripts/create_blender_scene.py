@@ -13,12 +13,12 @@ from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
-MODEL = ROOT / "public" / "models" / "lilium.glb"
+MODEL = ROOT / "assets" / "models" / "lilium-parametric.glb"
 OUTPUT = ROOT / "viewer" / "Lilium_001.blend"
 REFERENCE_PHOTOS = (
-    ROOT / "public" / "references" / "stargazer-drew.jpg",
-    ROOT / "public" / "references" / "stargazer-judgefloro.jpg",
-    ROOT / "public" / "references" / "stargazer-stamen.jpg",
+    ROOT / "assets" / "references" / "stargazer-drew.jpg",
+    ROOT / "assets" / "references" / "stargazer-judgefloro.jpg",
+    ROOT / "assets" / "references" / "stargazer-stamen.jpg",
 )
 
 
