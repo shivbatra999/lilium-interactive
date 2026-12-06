@@ -369,6 +369,7 @@ async function initialize() {
     resetViewButton.disabled = true;
     const fallback = document.querySelector<HTMLElement>('#render-fallback');
     if (fallback) fallback.hidden = false;
+    showPhotoReference(0);
   }
 }
 
