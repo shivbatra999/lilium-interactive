@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A botanically structured, photo-informed three-dimensional Stargazer lily plant."
+    />
+    <meta name="theme-color" content="#07090a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Floré — Lilium 001" />
+    <meta
+      property="og:description"
+      content="Explore a gently animated, photo-informed 3D reconstruction of a Stargazer lily."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preload" as="image" href="./references/stargazer-drew.jpg" />
+    <title>Floré — Lilium 001</title>
+  </head>
+  <body>
+    <main class="experience">
+      <div id="flower-scene">
+        <div class="render-fallback" id="render-fallback" hidden>
+          <p>WebGL is unavailable in this browser.</p>
+          <a href="./models/lilium.glb" download="Lilium_001.glb">Download the 3D flower model</a>
+          <span>Open it in Blender or another glTF viewer.</span>
+        </div>
+      </div>
+
+      <header class="masthead">
+        <a class="wordmark" href="#home" aria-label="Floré home">
+          <span class="wordmark-symbol" aria-hidden="true">✳</span>
+          <span>FLORÉ</span>
+        </a>
+        <span class="edition">LILIUM / 001</span>
+      </header>
+
+      <section class="intro" id="home" aria-labelledby="title">
+        <p class="eyebrow"><span class="live-indicator" aria-hidden="true"></span> STARGAZER LILY</p>
+        <h1 id="title">Lilium</h1>
+      </section>
+
+      <aside class="reference-rail" aria-label="Photographic references and credits">
+        <button
+          type="button"
+          data-reference-index="0"
+          data-source="https://commons.wikimedia.org/wiki/File:Oriental_Stargazer_Lily_(Lilium_orientalis_%27Stargazer%27)_(51293648081).jpg"
+          data-credit="Drew de F Fawkes · CC BY 2.0"
+          aria-label="View photograph by Drew de F Fawkes"
+          aria-pressed="false"
+        >
+          <img src="./references/stargazer-drew.jpg" alt="Stargazer lily by Drew de F Fawkes" />
+          <span>Drew de F Fawkes · CC BY 2.0</span>
+        </button>
+        <button
+          type="button"
+          data-reference-index="1"
+          data-source="https://commons.wikimedia.org/wiki/File:09017jfLilium_Oriental_hybridsfvf_02.JPG"
+          data-credit="Judgefloro · CC BY-SA 4.0"
+          aria-label="View photograph by Judgefloro"
+          aria-pressed="false"
+        >
+          <img src="./references/stargazer-judgefloro.jpg" alt="Oriental lily by Judgefloro" />
+          <span>Judgefloro · CC BY-SA 4.0</span>
+        </button>
+        <button
+          type="button"
+          data-reference-index="2"
+          data-source="https://commons.wikimedia.org/wiki/File:Closeup_of_Stamen_and_stigma_of_Lilium_%27Stargazer%27_(the_%27Stargazer_lily%27).jpg"
+          data-credit="Subhrajyoti07 · CC BY-SA 4.0"
+          aria-label="View photograph by Subhrajyoti07"
+          aria-pressed="false"
+        >
+          <img src="./references/stargazer-stamen.jpg" alt="Lily detail by Subhrajyoti07" />
+          <span>Subhrajyoti07 · CC BY-SA 4.0</span>
+        </button>
+      </aside>
+
+      <figure class="photo-reference" id="photo-reference" aria-hidden="true">
+        <img id="photo-reference-image" alt="" />
+        <figcaption>
+          <span>PHOTOGRAPHIC REFERENCE</span>
+          <a id="photo-credit" href="" target="_blank" rel="noreferrer"></a>
+        </figcaption>
+      </figure>
+
+      <footer class="controls" aria-label="Flower controls">
+        <button class="breeze-button" id="breeze-button" type="button" aria-label="Move the lily with a gentle breeze">
+          <span class="breeze-icon" aria-hidden="true">≈</span>
+          <span>Breeze</span>
+        </button>
+        <button class="motion-button" id="motion-button" type="button" aria-pressed="true">
+          <span class="motion-icon" aria-hidden="true">Ⅱ</span>
+          <span id="motion-label">Pause</span>
+        </button>
+        <button class="reset-view-button" id="reset-view-button" type="button">
+          <span aria-hidden="true">↺</span>
+          <span>Reset view</span>
+        </button>
+        <button class="photo-button" id="photo-button" type="button" aria-pressed="false" aria-label="View a photographic lily reference">
+          <span aria-hidden="true">◉</span>
+          <span class="photo-label">Photo</span>
+        </button>
+        <span class="interaction-hint">DRAG / ORBIT <span>·</span> SCROLL / ZOOM</span>
+      </footer>
+
+      <p class="sr-only" id="flower-status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
