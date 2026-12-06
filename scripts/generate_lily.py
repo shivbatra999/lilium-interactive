@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import json
 import math
-import random
 import struct
 from dataclasses import dataclass
 from pathlib import Path
@@ -280,18 +279,23 @@ class GlbBuilder:
 
 
 def petal_point(u: float, across: float, length: float, width: float, curl: float, phase: float) -> tuple[float, float, float]:
-    wave = 1.0 + math.sin(u * 12.0 + phase) * 0.035 + math.sin(u * 24.0 + phase * 0.7) * 0.024
-    profile = max(0.0, math.sin(math.pi * u)) ** 0.76 * width * wave
+    wave = 1.0 + math.sin(u * 12.0 + phase) * 0.045 + math.sin(u * 24.0 + phase * 0.7) * 0.018
+    profile = max(0.0, math.sin(math.pi * u)) ** 0.72 * width * (0.76 + 0.24 * u) * wave
     centerline = math.sin(math.pi * u) * width * 0.13 + u * u * curl
-    cross_section = math.sin(math.pi * u) * (0.56 * (1.0 - across * across) + 0.09)
-    tip_recurve = max(0.0, (u - 0.72) / 0.28) ** 2 * 0.14
-    folded_edge = math.sin(across * 5.0 * math.pi + phase) * (abs(across) ** 3) * math.sin(math.pi * u) * 0.065
-    z = 0.04 + cross_section - tip_recurve + across * u * 0.035 + folded_edge
+    cross_section = math.sin(math.pi * u) * (0.48 * (1.0 - across * across) + 0.07)
+    center_vein = math.exp(-((across / 0.12) ** 2)) * math.sin(math.pi * u) * 0.045
+    side_veins = sum(
+        math.exp(-(((across - vein) / 0.085) ** 2)) * math.sin(math.pi * u) * 0.009
+        for vein in (-0.58, -0.34, 0.34, 0.58)
+    )
+    tip_recurve = max(0.0, (u - 0.72) / 0.28) ** 2 * 0.22
+    folded_edge = math.sin(across * 5.0 * math.pi + phase) * (abs(across) ** 2.6) * math.sin(math.pi * u) * 0.085
+    z = 0.04 + cross_section + center_vein + side_veins - tip_recurve + across * u * 0.045 + folded_edge
     return (u * length, centerline + across * profile, z)
 
 
 def petal_mesh(length: float, width: float, curl: float, phase: float) -> tuple[list[tuple[float, float, float]], list[tuple[int, int, int]], list[tuple[float, float]], list[tuple[float, float, float]]]:
-    rows, columns = 40, 24
+    rows, columns = 56, 28
     front: list[tuple[float, float, float]] = []
     back: list[tuple[float, float, float]] = []
     uvs: list[tuple[float, float]] = []
@@ -302,7 +306,7 @@ def petal_mesh(length: float, width: float, curl: float, phase: float) -> tuple[
         for column in range(columns + 1):
             across = (column / columns) * 2.0 - 1.0
             point = petal_point(u, across, length, width, curl, phase)
-            thickness = 0.065 + math.sin(math.pi * u) * 0.035
+            thickness = 0.014 + math.sin(math.pi * u) * 0.012
             front.append((point[0], point[1], point[2] + thickness * 0.5))
             back.append((point[0], point[1], point[2] - thickness * 0.5))
             uvs.append((u, column / columns))
@@ -357,7 +361,12 @@ def sphere_mesh(center: Sequence[float], radii: Sequence[float], segments: int =
     return vertices, faces
 
 
-def tube_mesh(points: Sequence[Sequence[float]], radius: float, sides: int = 9) -> tuple[list[tuple[float, float, float]], list[tuple[int, int, int]]]:
+def tube_mesh(
+    points: Sequence[Sequence[float]],
+    radius: float,
+    sides: int = 9,
+    taper: float = 0.0,
+) -> tuple[list[tuple[float, float, float]], list[tuple[int, int, int]]]:
     vertices: list[tuple[float, float, float]] = []
     faces: list[tuple[int, int, int]] = []
     for index, point in enumerate(points):
@@ -367,9 +376,10 @@ def tube_mesh(points: Sequence[Sequence[float]], radius: float, sides: int = 9) 
         reference = (0.0, 0.0, 1.0) if abs(tangent[2]) < 0.9 else (0.0, 1.0, 0.0)
         normal = normalize(cross(tangent, reference))
         binormal = normalize(cross(tangent, normal))
+        ring_radius = radius * (1.0 - taper * index / max(1, len(points) - 1))
         for side in range(sides):
             angle = TAU * side / sides
-            offset = add(multiply(normal, math.cos(angle) * radius), multiply(binormal, math.sin(angle) * radius))
+            offset = add(multiply(normal, math.cos(angle) * ring_radius), multiply(binormal, math.sin(angle) * ring_radius))
             vertices.append(add(point, offset))
     for ring in range(len(points) - 1):
         for side in range(sides):
@@ -382,7 +392,7 @@ def tube_mesh(points: Sequence[Sequence[float]], radius: float, sides: int = 9) 
 
 
 def leaf_mesh(length: float, width: float, angle: float, origin: Sequence[float]) -> tuple[list[tuple[float, float, float]], list[tuple[int, int, int]], list[tuple[float, float, float]]]:
-    rows, columns = 26, 10
+    rows, columns = 34, 12
     direction = (math.cos(angle) * 0.985, 0.17, math.sin(angle) * 0.985)
     sideways = (-math.sin(angle), 0.0, math.cos(angle))
     vertices: list[tuple[float, float, float]] = []
@@ -395,9 +405,13 @@ def leaf_mesh(length: float, width: float, angle: float, origin: Sequence[float]
             across = column / columns * 2.0 - 1.0
             point = add(origin, multiply(direction, length * u))
             point = add(point, multiply(sideways, across * profile))
-            point = add(point, (0.0, math.sin(math.pi * u) * (1.0 - across * across) * 0.035, 0.0))
+            center_vein = math.exp(-((across / 0.16) ** 2))
+            point = add(
+                point,
+                (0.0, math.sin(math.pi * u) * ((1.0 - across * across) * 0.035 + center_vein * 0.018), 0.0),
+            )
             vertices.append(point)
-            center_vein = 1.0 - min(1.0, abs(across) * 1.5)
+            center_vein = math.exp(-((across / 0.22) ** 2))
             colors.append((
                 srgb_to_linear(0.28 + center_vein * 0.15),
                 srgb_to_linear(0.42 + center_vein * 0.2),
@@ -438,29 +452,9 @@ def sample_curve(points: Sequence[Sequence[float]], t: float) -> tuple[float, fl
     return tuple(a[axis] * (1.0 - local) + b[axis] * local for axis in range(3))
 
 
-def make_freckles(rng: random.Random, length: float, width: float, curl: float, phase: float) -> tuple[list[tuple[float, float, float]], list[tuple[int, int, int]]]:
-    vertices: list[tuple[float, float, float]] = []
-    faces: list[tuple[int, int, int]] = []
-    for _ in range(19):
-        u = rng.uniform(0.2, 0.74)
-        across = rng.uniform(-0.74, 0.74)
-        center = petal_point(u, across, length, width, curl, phase)
-        dot_vertices, dot_faces = sphere_mesh(
-            (center[0], center[1], center[2] + 0.06),
-            (rng.uniform(0.012, 0.024), rng.uniform(0.017, 0.033), 0.007),
-            segments=6,
-            rings=4,
-        )
-        offset = len(vertices)
-        vertices.extend(dot_vertices)
-        faces.extend(tuple(offset + item for item in face) for face in dot_faces)
-    return vertices, faces
-
-
 def build_model() -> GlbBuilder:
     builder = GlbBuilder()
     petal_material = builder.material("Petal satin", (1.0, 1.0, 1.0), 0.42)
-    fleck_material = builder.material("Petal freckles", (0.19, 0.035, 0.065), 0.74)
     stem_material = builder.material("Stem", (0.2, 0.37, 0.12), 0.78)
     leaf_material = builder.material("Leaf", (1.0, 1.0, 1.0), 0.73)
     filament_material = builder.material("Filament", (0.88, 0.62, 0.19), 0.43)
@@ -479,7 +473,7 @@ def build_model() -> GlbBuilder:
     ]
     stem_node = builder.add_group("Stem_01", root, translation=stem_base)
     stem_local = [subtract(point, stem_base) for point in stem_world]
-    stem_vertices, stem_faces = tube_mesh(stem_local, 0.066, 12)
+    stem_vertices, stem_faces = tube_mesh(stem_local, 0.066, 12, taper=0.22)
     builder.add_mesh("StemSurface_01", stem_node, stem_vertices, stem_faces, stem_material)
 
     golden_angle = math.pi * (3.0 - math.sqrt(5.0))
@@ -549,7 +543,11 @@ def build_model() -> GlbBuilder:
             petal_node = builder.add_group(
                 f"Petal_{bloom_index:02d}_{petal_index + 1:02d}",
                 bloom_node,
-                rotation=quaternion_z(angle),
+                rotation=quaternion_euler_xyz(
+                    0.035 * math.sin(phase),
+                    0.045 * math.cos(phase * 0.8),
+                    angle,
+                ),
             )
             vertices, faces, uvs, colors = petal_mesh(length, width, curl, phase)
             builder.add_mesh(
@@ -561,16 +559,6 @@ def build_model() -> GlbBuilder:
                 colors=colors,
                 uvs=uvs,
             )
-            rng = random.Random(901 + bloom_index * 71 + petal_index)
-            fleck_vertices, fleck_faces = make_freckles(rng, length, width, curl, phase)
-            builder.add_mesh(
-                f"Flecks_{bloom_index:02d}_{petal_index + 1:02d}",
-                petal_node,
-                fleck_vertices,
-                fleck_faces,
-                fleck_material,
-            )
-
         ovary_vertices, ovary_faces = sphere_mesh((0.0, 0.0, 0.12), (0.11, 0.11, 0.14), 20, 12)
         builder.add_mesh(f"Ovary_{bloom_index:02d}", bloom_node, ovary_vertices, ovary_faces, center_material)
 
@@ -660,9 +648,9 @@ def build_model() -> GlbBuilder:
             phase = bloom.phase + petal_index * 0.83
             rotations = [
                 quaternion_euler_xyz(
-                    math.sin(TAU * time / 5.0 + phase) * 0.003,
-                    math.cos(TAU * time / 5.0 + phase) * 0.003,
-                    angle,
+                    0.035 * math.sin(phase) + math.sin(TAU * time / 5.0 + phase) * 0.003,
+                    0.045 * math.cos(phase * 0.8) + math.cos(TAU * time / 5.0 + phase) * 0.003,
+                    angle + math.sin(TAU * time / 5.0 + phase + 1.2) * 0.002,
                 )
                 for time in times
             ]

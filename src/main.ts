@@ -11,8 +11,8 @@ import {
   Mesh,
   MeshPhysicalMaterial,
   Object3D,
+  PCFSoftShadowMap,
   PerspectiveCamera,
-  PointLight,
   Scene,
   SRGBColorSpace,
   WebGLRenderer,
@@ -61,7 +61,7 @@ let breezeStartedAt = -Infinity;
 let lastFrameAt = 0;
 let animationFrame: number | null = null;
 let selectedPhotoIndex = 0;
-let isPhotoVisible = true;
+let isPhotoVisible = false;
 let isModelReady = false;
 
 const baseStemRotations = new Map<Object3D, number>();
@@ -148,10 +148,13 @@ function applyPhotoMaterials(root: Object3D, textures: ReturnType<typeof createP
     }
     object.material = new MeshPhysicalMaterial({
       map: texture,
-      roughness: 0.58,
+      roughness: 0.74,
       metalness: 0,
-      clearcoat: 0.12,
-      clearcoatRoughness: 0.6,
+      clearcoat: 0.08,
+      clearcoatRoughness: 0.82,
+      sheen: 0.22,
+      sheenColor: 0xffd3dc,
+      sheenRoughness: 0.78,
       side: DoubleSide,
     });
     assignedTextures += 1;
@@ -299,8 +302,9 @@ async function initialize() {
     renderer = activeRenderer;
     activeRenderer.outputColorSpace = SRGBColorSpace;
     activeRenderer.toneMapping = ACESFilmicToneMapping;
-    activeRenderer.toneMappingExposure = 1.16;
+    activeRenderer.toneMappingExposure = 1.08;
     activeRenderer.shadowMap.enabled = true;
+    activeRenderer.shadowMap.type = PCFSoftShadowMap;
     activeRenderer.domElement.setAttribute('role', 'img');
     activeRenderer.domElement.setAttribute('aria-label', 'Interactive three-dimensional Stargazer lily plant');
     sceneHost.insertBefore(activeRenderer.domElement, sceneHost.firstChild);
@@ -311,21 +315,27 @@ async function initialize() {
     camera = activeCamera;
     activeCamera.position.set(0, 0, 11.6);
 
-    activeScene.add(new HemisphereLight(0xffe6ec, 0x18202b, 1.65));
-    activeScene.add(new AmbientLight(0x8c7188, 0.38));
+    activeScene.add(new HemisphereLight(0xffe6ec, 0x18202b, 1.1));
+    activeScene.add(new AmbientLight(0x8c7188, 0.24));
 
-    const keyLight = new DirectionalLight(0xffe1e8, 3.2);
+    const keyLight = new DirectionalLight(0xffe6dc, 2.7);
     keyLight.position.set(-3.4, 4.5, 6);
     keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.left = -6;
+    keyLight.shadow.camera.right = 6;
+    keyLight.shadow.camera.top = 6;
+    keyLight.shadow.camera.bottom = -6;
+    keyLight.shadow.bias = -0.00015;
     activeScene.add(keyLight);
 
-    const rimLight = new DirectionalLight(0x9eb7ff, 2.1);
+    const fillLight = new DirectionalLight(0xffd5d3, 0.75);
+    fillLight.position.set(3.5, 0.6, 5);
+    activeScene.add(fillLight);
+
+    const rimLight = new DirectionalLight(0xa6b9ed, 1.35);
     rimLight.position.set(3.8, 1.8, -3.2);
     activeScene.add(rimLight);
-
-    const antherLight = new PointLight(0xffc362, 30, 8, 1.7);
-    antherLight.position.set(0.1, 0.5, 2.6);
-    activeScene.add(antherLight);
 
     const activeControls = new OrbitControls(activeCamera, activeRenderer.domElement);
     controls = activeControls;

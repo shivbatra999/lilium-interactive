@@ -2,7 +2,7 @@
 
 A photo-informed, animated 3D reconstruction of a Stargazer lily plant. It uses one leafy stem with spirally arranged leaves, three flowers on pedicels, six tepals and six stamens per flower, plus an ovary, style, and three-lobed stigma. The flower meshes and gentle sway are generated in Python and exported as a binary glTF model. The same model is used by the interactive website and the editable Blender scene. The website samples two credited Stargazer lily photographs into the petal textures; all three photographs are available in the reference viewer.
 
-This is a botanically structured parametric reconstruction, not a photogrammetry scan or a complete microscopic model of the plant.
+This is a botanically structured parametric reconstruction, not a photogrammetry scan or a complete microscopic model of the plant. Its curved, finely veined tepals use photo-derived color and texture, with softer petal shading and lighting in the interactive view.
 
 ## Requirements
 
@@ -22,7 +22,7 @@ python scripts\generate_lily.py
 npm run dev
 ```
 
-Open the local address printed by Vite to see a real lily photograph first. Select the other thumbnails to browse the credited photographs, or choose **3D view** for the optional interactive model. In 3D view, drag to orbit, scroll to zoom, use **Breeze** for a short wind-driven sway, and use **Reset view** to return to the starting angle.
+Open the local address printed by Vite to see the animated interactive 3D lily first. Drag to orbit, scroll to zoom, use **Breeze** for a short wind-driven sway, and use **Reset view** to return to the starting angle. Select a thumbnail or **Photo** to view the credited source photographs.
 
 The site is configured with relative asset paths so it can be published from a GitHub Pages project subpath. The workflow in `.github/workflows/deploy.yml` builds and deploys `dist` on pushes to `main` or `master`; set the repository's Pages source to **GitHub Actions** in repository settings before the first deployment.
 

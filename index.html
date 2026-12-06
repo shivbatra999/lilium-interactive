@@ -48,7 +48,7 @@
           data-source="https://commons.wikimedia.org/wiki/File:Oriental_Stargazer_Lily_(Lilium_orientalis_%27Stargazer%27)_(51293648081).jpg"
           data-credit="Drew de F Fawkes · CC BY 2.0"
           aria-label="View photograph by Drew de F Fawkes"
-          aria-pressed="true"
+          aria-pressed="false"
         >
           <img src="./references/stargazer-drew.jpg" alt="Stargazer lily by Drew de F Fawkes" />
           <span>Drew de F Fawkes · CC BY 2.0</span>
@@ -77,7 +77,7 @@
         </button>
       </aside>
 
-      <figure class="photo-reference is-visible" id="photo-reference" aria-hidden="false">
+      <figure class="photo-reference" id="photo-reference" aria-hidden="true">
         <img
           id="photo-reference-image"
           src="./references/stargazer-drew.jpg"
@@ -107,14 +107,14 @@
           <span aria-hidden="true">↺</span>
           <span>Reset view</span>
         </button>
-        <button class="photo-button" id="photo-button" type="button" aria-pressed="true" aria-label="Return to the 3D lily model">
+        <button class="photo-button" id="photo-button" type="button" aria-pressed="false" aria-label="View a photographic lily reference">
           <span aria-hidden="true">◉</span>
-          <span class="photo-label">3D view</span>
+          <span class="photo-label">Photo</span>
         </button>
         <span class="interaction-hint">DRAG / ORBIT <span>·</span> SCROLL / ZOOM</span>
       </footer>
 
-      <p class="sr-only" id="flower-status" aria-live="polite">Showing photographic reference 1 of 3.</p>
+      <p class="sr-only" id="flower-status" aria-live="polite">Loading the interactive 3D lily model.</p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
