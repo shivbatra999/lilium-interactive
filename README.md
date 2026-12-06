@@ -22,7 +22,7 @@ python scripts\generate_lily.py
 npm run dev
 ```
 
-Open the local address printed by Vite. Drag to orbit, scroll to zoom, use **Breeze** for a short wind-driven sway, and use **Reset view** to return to the starting angle. Select a thumbnail or **Photo** to view the credited source photograph, then choose **3D view** to return to the model.
+Open the local address printed by Vite to see a real lily photograph first. Select the other thumbnails to browse the credited photographs, or choose **3D view** for the optional interactive model. In 3D view, drag to orbit, scroll to zoom, use **Breeze** for a short wind-driven sway, and use **Reset view** to return to the starting angle.
 
 The site is configured with relative asset paths so it can be published from a GitHub Pages project subpath. The workflow in `.github/workflows/deploy.yml` builds and deploys `dist` on pushes to `main` or `master`; set the repository's Pages source to **GitHub Actions** in repository settings before the first deployment.
 

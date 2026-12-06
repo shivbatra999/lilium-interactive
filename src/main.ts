@@ -59,8 +59,9 @@ let isSwaying = !reducedMotionQuery.matches;
 let motionOverride = false;
 let breezeStartedAt = -Infinity;
 let lastFrameAt = 0;
+let animationFrame: number | null = null;
 let selectedPhotoIndex = 0;
-let isPhotoVisible = false;
+let isPhotoVisible = true;
 let isModelReady = false;
 
 const baseStemRotations = new Map<Object3D, number>();
@@ -192,6 +193,27 @@ function triggerBreeze() {
   flowerStatus.textContent = 'A gentle breeze moves the lily.';
 }
 
+function updateSceneControlState() {
+  const disabled = !isModelReady || isPhotoVisible;
+  breezeButton.disabled = disabled;
+  motionButton.disabled = disabled;
+  resetViewButton.disabled = disabled;
+}
+
+function startAnimation() {
+  if (!isPhotoVisible && animationFrame === null) {
+    animationFrame = requestAnimationFrame(animate);
+  }
+}
+
+function stopAnimation() {
+  if (animationFrame !== null) {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+  }
+  lastFrameAt = 0;
+}
+
 function showPhotoReference(index: number) {
   const button = referenceButtons[index];
   const image = referenceImages[index];
@@ -214,6 +236,8 @@ function showPhotoReference(index: number) {
   photoButton.setAttribute('aria-label', 'Return to the 3D lily model');
   photoLabel.textContent = '3D view';
   isPhotoVisible = true;
+  stopAnimation();
+  updateSceneControlState();
   flowerStatus.textContent = `Showing photographic reference ${index + 1} of ${referenceImages.length}.`;
 }
 
@@ -224,14 +248,16 @@ function hidePhotoReference() {
   photoButton.setAttribute('aria-label', 'View a photographic lily reference');
   photoLabel.textContent = 'Photo';
   isPhotoVisible = false;
+  startAnimation();
+  updateSceneControlState();
   flowerStatus.textContent = isModelReady
     ? 'The Stargazer lily is ready.'
     : 'The 3D model is unavailable in this browser.';
 }
 
 function animate(time: number) {
-  requestAnimationFrame(animate);
-  if (!renderer || !scene || !camera || !controls || !mixer) return;
+  animationFrame = null;
+  if (isPhotoVisible || !renderer || !scene || !camera || !controls || !mixer) return;
 
   const delta = lastFrameAt === 0 ? 0 : Math.min((time - lastFrameAt) / 1000, 0.05);
   lastFrameAt = time;
@@ -251,6 +277,7 @@ function animate(time: number) {
   }
 
   renderer.render(scene, camera);
+  animationFrame = requestAnimationFrame(animate);
 }
 
 async function initialize() {
@@ -352,7 +379,8 @@ async function initialize() {
     const icon = motionButton.querySelector<HTMLElement>('.motion-icon');
     if (icon) icon.textContent = isSwaying ? 'Ⅱ' : '▶';
     isModelReady = true;
-    flowerStatus.textContent = 'The Stargazer lily is ready.';
+    updateSceneControlState();
+    if (!isPhotoVisible) flowerStatus.textContent = 'The Stargazer lily is ready.';
     log.info('Python-generated glTF flower loaded', {
       blooms: bloomGroups.length,
       tepals: bloomGroups.length * 6,
@@ -360,13 +388,11 @@ async function initialize() {
       texturePhotographs: 2,
       animations: gltf.animations.map((animation) => animation.name),
     });
-    requestAnimationFrame(animate);
+    startAnimation();
   } catch (error) {
     log.error('Flower initialization failed', error);
     flowerStatus.textContent = 'The 3D flower could not load. Check the browser console for details.';
-    breezeButton.disabled = true;
-    motionButton.disabled = true;
-    resetViewButton.disabled = true;
+    updateSceneControlState();
     const fallback = document.querySelector<HTMLElement>('#render-fallback');
     if (fallback) fallback.hidden = false;
     showPhotoReference(0);

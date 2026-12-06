@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="A botanically structured, photo-informed three-dimensional Stargazer lily plant."
+      content="A photographic Stargazer lily study with an optional interactive 3D model."
     />
     <meta name="theme-color" content="#07090a" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Floré — Lilium 001" />
     <meta
       property="og:description"
-      content="Explore a gently animated, photo-informed 3D reconstruction of a Stargazer lily."
+      content="View real Stargazer lily photographs, with an optional gently animated 3D reconstruction."
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preload" as="image" href="./references/stargazer-drew.jpg" />
@@ -48,7 +48,7 @@
           data-source="https://commons.wikimedia.org/wiki/File:Oriental_Stargazer_Lily_(Lilium_orientalis_%27Stargazer%27)_(51293648081).jpg"
           data-credit="Drew de F Fawkes · CC BY 2.0"
           aria-label="View photograph by Drew de F Fawkes"
-          aria-pressed="false"
+          aria-pressed="true"
         >
           <img src="./references/stargazer-drew.jpg" alt="Stargazer lily by Drew de F Fawkes" />
           <span>Drew de F Fawkes · CC BY 2.0</span>
@@ -77,35 +77,44 @@
         </button>
       </aside>
 
-      <figure class="photo-reference" id="photo-reference" aria-hidden="true">
-        <img id="photo-reference-image" alt="" />
+      <figure class="photo-reference is-visible" id="photo-reference" aria-hidden="false">
+        <img
+          id="photo-reference-image"
+          src="./references/stargazer-drew.jpg"
+          alt="Stargazer lily photographed by Drew de F Fawkes"
+        />
         <figcaption>
           <span>PHOTOGRAPHIC REFERENCE</span>
-          <a id="photo-credit" href="" target="_blank" rel="noreferrer"></a>
+          <a
+            id="photo-credit"
+            href="https://commons.wikimedia.org/wiki/File:Oriental_Stargazer_Lily_(Lilium_orientalis_%27Stargazer%27)_(51293648081).jpg"
+            target="_blank"
+            rel="noreferrer"
+          >Drew de F Fawkes · CC BY 2.0</a>
         </figcaption>
       </figure>
 
       <footer class="controls" aria-label="Flower controls">
-        <button class="breeze-button" id="breeze-button" type="button" aria-label="Move the lily with a gentle breeze">
+        <button class="breeze-button" id="breeze-button" type="button" aria-label="Move the lily with a gentle breeze" disabled>
           <span class="breeze-icon" aria-hidden="true">≈</span>
           <span>Breeze</span>
         </button>
-        <button class="motion-button" id="motion-button" type="button" aria-pressed="true">
+        <button class="motion-button" id="motion-button" type="button" aria-pressed="true" disabled>
           <span class="motion-icon" aria-hidden="true">Ⅱ</span>
           <span id="motion-label">Pause</span>
         </button>
-        <button class="reset-view-button" id="reset-view-button" type="button">
+        <button class="reset-view-button" id="reset-view-button" type="button" disabled>
           <span aria-hidden="true">↺</span>
           <span>Reset view</span>
         </button>
-        <button class="photo-button" id="photo-button" type="button" aria-pressed="false" aria-label="View a photographic lily reference">
+        <button class="photo-button" id="photo-button" type="button" aria-pressed="true" aria-label="Return to the 3D lily model">
           <span aria-hidden="true">◉</span>
-          <span class="photo-label">Photo</span>
+          <span class="photo-label">3D view</span>
         </button>
         <span class="interaction-hint">DRAG / ORBIT <span>·</span> SCROLL / ZOOM</span>
       </footer>
 
-      <p class="sr-only" id="flower-status" aria-live="polite"></p>
+      <p class="sr-only" id="flower-status" aria-live="polite">Showing photographic reference 1 of 3.</p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
