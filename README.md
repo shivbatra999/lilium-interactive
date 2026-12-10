@@ -1,4 +1,4 @@
-# Lilium
+# Lilith
 
 A minimal, full-screen 3D flower experience. The website displays a textured Stargazer lily model with gentle motion; drag to orbit and scroll to zoom. No reference photographs or image gallery are shipped with the website.
 

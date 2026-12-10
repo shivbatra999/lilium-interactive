@@ -31,7 +31,7 @@ import './style.css';
 
 const required = <T extends Element>(selector: string): T => {
   const element = document.querySelector<T>(selector);
-  if (!element) throw new Error(`[Lilium] Missing required element: ${selector}`);
+  if (!element) throw new Error(`[Lilith] Missing required element: ${selector}`);
   return element;
 };
 
@@ -60,10 +60,10 @@ const swayZ: SpringState = { position: 0, velocity: 0 };
 
 const log = {
   info(message: string, details: Record<string, unknown> = {}) {
-    console.info(`[Lilium] ${message}`, details);
+    console.info(`[Lilith] ${message}`, details);
   },
   error(message: string, error: unknown) {
-    console.error(`[Lilium] ${message}`, error);
+    console.error(`[Lilith] ${message}`, error);
   },
 };
 
